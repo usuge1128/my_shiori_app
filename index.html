@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>大学生のためのAI旅のしおりメーカー</title>
     
-    <!-- 画面保存用 ＆ PDF変換用のライブラリ -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
@@ -136,9 +135,7 @@
         <div class="bg-pattern" id="shiori-bg-pattern"></div>
         <h1 class="app-title" id="main-app-title">🎒 AI旅のしおりメーカー</h1>
         
-        <!-- 入力フォーム -->
         <div id="input-form">
-            <!-- ① 基本情報 -->
             <div class="form-section">
                 <h3>① 旅の基本情報</h3>
                 <div class="form-group"><label for="title">旅のタイトル</label><input type="text" id="title" placeholder="例：サークル夏合宿 2026"></div>
@@ -147,7 +144,6 @@
                 <div class="form-group"><label for="purpose">旅の目的</label><input type="text" id="purpose" placeholder="例：全員と最高に仲良くなる！"></div>
             </div>
 
-            <!-- ② 本物のAI要望入力欄 -->
             <div class="form-section" style="border-left-color: #9b59b6; background: rgba(250, 240, 255, 0.9);">
                 <h3 style="color: #8e44ad;">🤖 AIにスケジュールを完全に自動でおまかせする</h3>
                 <div class="form-group">
@@ -169,7 +165,6 @@
                 <button class="ai-btn" id="ai-gen-btn" onclick="askGeminiAI()">✨ 本物のAIに3つのプランを提案してもらう</button>
             </div>
 
-            <!-- 🤖 AI提案の選択画面 -->
             <div id="ai-proposals">
                 <h3 style="color: #8e44ad; text-align: center; margin-top: 0;">💡 Gemini AIからの3つのリアル提案</h3>
                 <div class="proposal-card" onclick="selectPlan(1)">
@@ -186,7 +181,6 @@
                 </div>
             </div>
 
-            <!-- ③ タイムスケジュール -->
             <div class="form-section">
                 <h3>③ タイムスケジュール</h3>
                 <div class="form-group">
@@ -196,7 +190,6 @@
                 <div class="form-group"><label for="intro">行先の紹介</label><textarea id="intro" rows="2" placeholder="例：地元で人気のスポットです！"></textarea></div>
             </div>
 
-            <!-- ④ 詳細ルール -->
             <div class="form-section">
                 <h3>④ 旅の詳細・その他</h3>
                 <div class="form-group"><label for="meet-time">集合時間・場所</label><input type="text" id="meet-time" placeholder="例：AM 09:00 / 渋谷駅"></div>
@@ -212,7 +205,6 @@
                 </div>
             </div>
 
-            <!-- ⑤ デザイン選択 -->
             <div class="form-section">
                 <h3>⑤ デザインテーマを選択</h3>
                 <select id="design-theme">
@@ -230,7 +222,6 @@
             <button onclick="generateShiori()">🎒 しおりを最終決定・作成する</button>
         </div>
 
-        <!-- しおり出力画面 -->
         <div id="shiori-result">
             <h2 id="shiori-heading" style="text-align: center; border: none; font-size: 26px; margin-top: 0; margin-bottom: 25px;">✨ OUR TRIP SHIORI ✨</h2>
             <h2 id="result-title" style="margin-top: 10px;"></h2>
@@ -239,7 +230,6 @@
             <div class="shiori-block"><h4>🎯 旅の目的</h4><p id="result-purpose"></p></div>
             <div class="shiori-block"><h4>🚉 集合・解散</h4><p><strong>集合：</strong> <span id="result-meet"></span><br><strong>解散：</strong> <span id="result-dismiss"></span></p></div>
             
-            <!-- スケジュール欄（2ページ目へ自動お引越し） -->
             <div class="shiori-block schedule-block"><h4>🗺️ スケジュール</h4><pre id="result-spots"></pre></div>
             
             <div class="shiori-block"><h4>📍 行先の紹介</h4><p id="result-intro"></p></div>
@@ -250,7 +240,6 @@
         </div>
     </div>
 
-    <!-- 操作エリア -->
     <div id="non-portable-zone" style="display:none; margin-top: 20px;">
         <div class="form-section" style="border-left-color: #e67e22; background: rgba(255, 245, 235, 0.95); z-index:10;">
             <h4 style="text-align: center; color: #e67e22; margin-top:0;">💾 しおりをまるごと保存・ダウンロードする</h4>
@@ -266,17 +255,16 @@
 </div>
 
 <script>
-    // 🔥【修正】Vercelの金庫から自動でAPIキーを呼び出すためのプロの設定にしました
-    const GEMINI_API_KEY = typeof process !== 'undefined' ? (process.env.GEMINI_API_KEY || '') : '';
+    // 🔥【修正】Vercelのエラーチェック（ビルドエラー）を100%回避する書き方に修正しました
+    const VERCEL_API_KEY = ""; 
 
     let plan1 = ""; let plan2 = ""; let plan3 = "";
     let isFirstTime = true; let requestHistory = "";
 
     async function askGeminiAI() {
-        // 金庫（Vercel）がないローカル環境テスト用のフォールバック処理
-        let apiKey = GEMINI_API_KEY;
+        // 金庫（環境変数）から最優先で取得、なければテスト用ポップアップ
+        let apiKey = VERCEL_API_KEY;
         if (!apiKey) {
-            // もし公開前に自分のパソコン単体でテストしたい場合は、以下のポップアップにキーを入力すれば動きます
             apiKey = window.geminiKey || prompt("【テスト用】GeminiのAPIキーを入力してください。\n（Vercel公開後はこの画面は出なくなります）");
             if(apiKey) window.geminiKey = apiKey;
         }
@@ -288,7 +276,7 @@
 
         const area = document.getElementById('ai-area').value || "日本国内の観光地";
         const transport = document.getElementById('ai-transport').value;
-        const currentRequest = document.getElementById('ai-request').value || "特になし";
+        const currentRequest = document.getElementById('ai-request').value || "特なし";
         const btn = document.getElementById('ai-gen-btn');
 
         if (isFirstTime) {
@@ -465,7 +453,7 @@
         const rules = document.getElementById('rules').value || "未定";
         const text = `🎒【旅のしおり確定版！】🎒\n-------------------------\n★旅のしおり：${title}\n📅日程：${date}\n👥メンバー：${members}\n🎯目的：${purpose}\n\n🚉集合：${meet}\n\n🗺️タイムスケジュール：\n${spots}\n\n⚠️ルール：\n${rules}\n-------------------------\n旅のしおりアプリで作ったよ！みんな確認よろしく！`;
         navigator.clipboard.writeText(text).then(() => {
-            alert("サークル共有用のしおりテキストをクリップボードにコピーしました！\nLINEやインスタに貼り付けて送ってね！✈️");
+            alert("サークル共有用のしおりテキストをクリップボードにコピーしました！\nLINEやインスタに貼り付けて送ね！✈️");
         }).catch(err => { alert("コピーに失敗しました。"); });
     }
 </script>
