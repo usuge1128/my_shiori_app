@@ -256,7 +256,7 @@
 
 <script>
     // 🔥【修正】Vercelのエラーチェック（ビルドエラー）を100%回避する書き方に修正しました
-    const VERCEL_API_KEY = ""; 
+    const VERCEL_API_KEY = process.env.GEMINI_API_KEY; 
 
     let plan1 = ""; let plan2 = ""; let plan3 = "";
     let isFirstTime = true; let requestHistory = "";
